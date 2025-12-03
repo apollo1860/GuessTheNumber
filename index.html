@@ -3,10 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <title>0–99 Trinkspiel</title>
+  <!-- WICHTIG für Handy-Darstellung -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <style>
     :root {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #111;
+      background: #000;
       color: #fff;
     }
 
@@ -212,7 +214,7 @@
       border: 0;
       border-radius: 999px;
       padding: 10px 0;
-      font-size: 16px;
+      font-size: 18px;
       font-weight: 800;
       color: #ffca28;
       cursor: pointer;
@@ -241,7 +243,7 @@
       opacity: 0.45;
     }
 
-    /* Popup / Overlay */
+    /* Overlay */
     .overlay {
       position: absolute;
       inset: 0;
@@ -302,11 +304,20 @@
       overflow: hidden;
     }
 
-    @media (max-width: 480px) {
+    /* Mobile-Optimierung */
+    @media (max-width: 768px) {
+      body {
+        align-items: stretch;
+        justify-content: stretch;
+      }
       .game {
         border-radius: 0;
-        width: 100%;
+        width: 100vw;
         height: 100vh;
+        max-width: none;
+        min-height: 100vh;
+        box-shadow: none;
+        padding: 16px 12px 18px;
       }
     }
   </style>
@@ -343,7 +354,6 @@
 
         <div class="keypad" id="keypad">
           <div class="digits" id="digitsContainer">
-            <!-- feste Buttons 0–9 -->
             <button class="digit-btn" data-digit="0">0</button>
             <button class="digit-btn" data-digit="1">1</button>
             <button class="digit-btn" data-digit="2">2</button>
@@ -365,7 +375,6 @@
     </div>
   </main>
 
-  <!-- Popup -->
   <div id="overlay" class="overlay hidden">
     <div class="modal">
       <h2>Runde beendet!</h2>
@@ -377,7 +386,6 @@
 </div>
 
 <script>
-  // Spiel-Variablen
   let secretNumber = 0;
   let currentDigits = [];
   let distribute = 5;
@@ -397,7 +405,6 @@
   const summaryTextEl = document.getElementById('summaryText');
   const newRoundBtn = document.getElementById('newRoundBtn');
 
-  // Klick-Events für feste Buttons
   digitsContainer.querySelectorAll('.digit-btn').forEach(btn => {
     btn.addEventListener('click', onDigitClick);
   });
@@ -485,7 +492,6 @@
       result = 'down';
     }
 
-    // Trinklogik
     if (result !== 'correct') {
       if (guessCount <= 5) {
         if (distribute > 0) distribute--;
@@ -528,7 +534,7 @@
   }
 
   function startNewRound() {
-    secretNumber = Math.floor(Math.random() * 100); // 0–99
+    secretNumber = Math.floor(Math.random() * 100);
     currentDigits = [];
     distribute = 5;
     drink = 0;
@@ -549,7 +555,6 @@
 
   newRoundBtn.addEventListener('click', startNewRound);
 
-  // Start direkt beim Laden
   startNewRound();
 </script>
 </body>
