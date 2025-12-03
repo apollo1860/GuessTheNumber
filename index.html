@@ -1,359 +1,222 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8" />
-  <title>0–99 Trinkspiel</title>
-  <!-- WICHTIG für Handy-Darstellung -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <style>
-    :root {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #000;
-      color: #fff;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trinkspiel 0–99</title>
 
+<style>
+    :root {
+        font-family: system-ui, sans-serif;
+        background: #000;
+        color: white;
+    }
     body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #000;
+        margin: 0;
+        background: #000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
     }
 
     .game {
-      width: min(420px, 100vw);
-      min-height: 720px;
-      background: radial-gradient(circle at top, #444 0, #111 60%);
-      border-radius: 24px;
-      padding: 18px 18px 26px;
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+        width: 100%;
+        max-width: 420px;
+        height: 100vh;
+        background: radial-gradient(circle at top, #444, #111 70%);
+        display: flex;
+        flex-direction: column;
+        padding: 20px;
     }
 
     header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
     }
 
     .title-badge {
-      background: #ffca28;
-      color: #111;
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      text-transform: uppercase;
-      text-align: center;
-      line-height: 1.25;
+        background: #ffca28;
+        padding: 8px 14px;
+        border-radius: 999px;
+        color: #111;
+        font-size: 13px;
+        text-align: center;
+        font-weight: bold;
     }
 
     .title-badge small {
-      display: block;
-      font-size: 10px;
-      letter-spacing: 0.08em;
+        display: block;
+        font-size: 10px;
     }
 
     .counter {
-      min-width: 80px;
-      text-align: right;
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
+        text-align: right;
+        font-size: 11px;
+        text-transform: uppercase;
+        font-weight: bold;
     }
 
-    .counter span.value {
-      display: block;
-      font-size: 22px;
-      margin-top: 3px;
+    .counter span {
+        display: block;
+        font-size: 22px;
+        margin-top: 2px;
     }
 
-    .counter.distribute span.value {
-      color: #00e676;
-      font-weight: 900;
+    .counter.distribute span {
+        color: #00e676;
+    }
+    .counter.drink span {
+        color: #ff5252;
     }
 
-    .counter.drink span.value {
-      color: #ff5252;
-      font-weight: 900;
+    /* ZENTRIERTER SPIELBEREICH */
+    .center-area {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        margin-top: 10px;
     }
 
-    main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      margin-top: 10px;
+    /* Aktueller Tipp */
+    .current-guess {
+        font-size: 48px;
+        letter-spacing: 0.15em;
+        font-weight: 900;
+        text-align: center;
     }
 
-    .board {
-      flex: 1;
-      display: flex;
-      gap: 12px;
+    /* Status */
+    .status-message {
+        font-size: 15px;
+        opacity: 0.9;
     }
 
-    .history {
-      width: 32%;
-      border-right: 1px solid rgba(255, 255, 255, 0.12);
-      padding-right: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 13px;
-    }
-
-    .history-title {
-      text-transform: uppercase;
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      opacity: 0.7;
-      margin-bottom: 4px;
-    }
-
+    /* Tipp-Historie */
     .history-list {
-      flex: 1;
-      overflow-y: auto;
-      padding-right: 4px;
+        width: 100%;
+        max-width: 260px;
+        min-height: 40px;
+        text-align: center;
+        font-size: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
     }
 
     .guess-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 4px;
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        font-size: 17px;
     }
 
     .guess-indicator {
-      width: 23px;
-      height: 23px;
-      border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.3);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
+        font-size: 18px;
     }
-
-    .guess-indicator.up,
-    .guess-indicator.down {
-      border-color: #ffca28;
-      color: #ffca28;
-    }
-
     .guess-indicator.correct {
-      border-color: #00e676;
-      background: #00e676;
-      color: #111;
+        color: #00e676;
+    }
+    .guess-indicator.up, .guess-indicator.down {
+        color: #ffca28;
     }
 
-    .guess-row.correct {
-      animation: flashGreen 550ms ease-out;
-    }
-
-    @keyframes flashGreen {
-      0% { background: rgba(0, 230, 118, 0.15); }
-      50% { background: rgba(0, 230, 118, 0.35); }
-      100% { background: transparent; }
-    }
-
-    .panel {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      padding-left: 10px;
-    }
-
-    .current-guess-wrapper {
-      margin-bottom: 12px;
-    }
-
-    .current-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      opacity: 0.8;
-    }
-
-    .current-guess {
-      margin-top: 6px;
-      font-size: 32px;
-      letter-spacing: 0.34em;
-      font-weight: 800;
-      text-align: left;
-    }
-
-    .status-message {
-      margin-top: 2px;
-      font-size: 13px;
-      opacity: 0.9;
-    }
-
-    .status-message span {
-      font-weight: 700;
-    }
-
-    .keypad {
-      margin-top: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
+    /* RIESIGE ZAHLENBUTTONS */
     .digits {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
+        margin-top: 10px;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 12px;
+        width: 100%;
+        max-width: 340px;
     }
 
     .digit-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: 0;
-      border-radius: 999px;
-      padding: 10px 0;
-      font-size: 18px;
-      font-weight: 800;
-      color: #ffca28;
-      cursor: pointer;
-      transition: transform 0.08s ease-out, background 0.08s ease-out;
+        padding: 16px 0;
+        font-size: 22px;
+        font-weight: 900;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.08);
+        border: 0;
+        color: #ffca28;
     }
 
     .digit-btn:active {
-      transform: scale(0.95);
-      background: rgba(255, 255, 255, 0.2);
-    }
-
-    .digit-btn:disabled {
-      opacity: 0.3;
-      cursor: default;
+        background: rgba(255,255,255,0.18);
+        transform: scale(0.95);
     }
 
     .helper-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      opacity: 0.7;
+        margin-top: 6px;
+        font-size: 12px;
+        text-align: center;
+        opacity: 0.8;
     }
 
-    .game-over-hidden {
-      pointer-events: none;
-      opacity: 0.45;
-    }
-
-    /* Overlay */
+    /* Popup */
     .overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.7);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 10;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.7);
+        display: flex;
+        justify-content: center;
+        align-items: center;
     }
-
-    .overlay.hidden {
-      display: none;
-    }
+    .overlay.hidden { display: none; }
 
     .modal {
-      background: #1e1e1e;
-      border-radius: 20px;
-      padding: 20px 18px 18px;
-      width: 90%;
-      max-width: 320px;
-      text-align: center;
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.75);
-    }
-
-    .modal h2 {
-      margin: 0 0 8px;
-      font-size: 22px;
-    }
-
-    .modal p {
-      margin: 4px 0;
-      font-size: 14px;
-    }
-
-    .summary .good {
-      color: #00e676;
-      font-weight: 800;
-    }
-
-    .summary .bad {
-      color: #ff5252;
-      font-weight: 800;
+        background: #1e1e1e;
+        padding: 20px;
+        width: 85%;
+        border-radius: 18px;
+        text-align: center;
     }
 
     .new-round-btn {
-      padding: 10px 20px;
-      border-radius: 999px;
-      border: none;
-      background: linear-gradient(135deg, #00e676, #00c853);
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-      color: #111;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      box-shadow: 0 8px 18px rgba(0, 230, 118, 0.5);
-      position: relative;
-      overflow: hidden;
+        margin-top: 14px;
+        background: #00e676;
+        border: 0;
+        padding: 10px 20px;
+        font-size: 16px;
+        border-radius: 999px;
+        font-weight: bold;
+        color: #111;
     }
-
-    /* Mobile-Optimierung */
-    @media (max-width: 768px) {
-      body {
-        align-items: stretch;
-        justify-content: stretch;
-      }
-      .game {
-        border-radius: 0;
-        width: 100vw;
-        height: 100vh;
-        max-width: none;
-        min-height: 100vh;
-        box-shadow: none;
-        padding: 16px 12px 18px;
-      }
-    }
-  </style>
+</style>
 </head>
-
 <body>
+
 <div class="game">
-  <header>
-    <div class="title-badge">
-      FROM 0 TO 99
-      <small>Guess the number</small>
-    </div>
-    <div id="counter" class="counter distribute">
-      <div>Verteilen</div>
-      <span class="value" id="counterValue">5</span>
-    </div>
-  </header>
 
-  <main>
-    <div class="board">
-      <section class="history">
-        <div class="history-title">Tipps</div>
-        <div class="history-list" id="historyList"></div>
-      </section>
-
-      <section class="panel">
-        <div class="current-guess-wrapper">
-          <div class="current-label">Dein Tipp</div>
-          <div id="currentGuess" class="current-guess">--</div>
-          <div id="statusMessage" class="status-message">
-            Wähle zwei Ziffern.
-          </div>
+    <header>
+        <div class="title-badge">
+            FROM 0 TO 99
+            <small>Guess the Number</small>
         </div>
+        <div id="counter" class="counter distribute">
+            Verteilen
+            <span id="counterValue">5</span>
+        </div>
+    </header>
 
-        <div class="keypad" id="keypad">
-          <div class="digits" id="digitsContainer">
+
+    <div class="center-area">
+
+        <!-- Aktueller Tipp -->
+        <div id="currentGuess" class="current-guess">--</div>
+
+        <!-- Status -->
+        <div id="statusMessage" class="status-message">Wähle zwei Ziffern.</div>
+
+        <!-- Historie -->
+        <div id="historyList" class="history-list"></div>
+
+        <!-- Zahlenblock -->
+        <div class="digits" id="digitsContainer">
             <button class="digit-btn" data-digit="0">0</button>
             <button class="digit-btn" data-digit="1">1</button>
             <button class="digit-btn" data-digit="2">2</button>
@@ -364,176 +227,151 @@
             <button class="digit-btn" data-digit="7">7</button>
             <button class="digit-btn" data-digit="8">8</button>
             <button class="digit-btn" data-digit="9">9</button>
-          </div>
-
-          <div class="helper-row">
-            <div id="rangeHint">Zahl liegt zwischen 00 und 99.</div>
-            <div class="tries">Versuche: <span id="triesCount">0</span></div>
-          </div>
         </div>
-      </section>
-    </div>
-  </main>
 
-  <div id="overlay" class="overlay hidden">
-    <div class="modal">
-      <h2>Runde beendet!</h2>
-      <p>Du hast die richtige Zahl gefunden 🎉</p>
-      <p class="summary"><span id="summaryText"></span></p>
-      <button id="newRoundBtn" class="new-round-btn">Neue Runde</button>
+        <div class="helper-row">
+            Zahl liegt zwischen 00 und 99. – Versuche: <span id="triesCount">0</span>
+        </div>
+
     </div>
-  </div>
+
 </div>
 
+<!-- Popup -->
+<div id="overlay" class="overlay hidden">
+    <div class="modal">
+        <h2>Runde beendet!</h2>
+        <p>Du hast die richtige Zahl gefunden 🎉</p>
+        <p id="summaryText"></p>
+        <button id="newRoundBtn" class="new-round-btn">Neue Runde</button>
+    </div>
+</div>
+
+
 <script>
-  let secretNumber = 0;
-  let currentDigits = [];
-  let distribute = 5;
-  let drink = 0;
-  let guessCount = 0;
-  let roundOver = false;
+/* --- SPIEL LOGIK UNVERÄNDERT (bis auf Layout) --- */
 
-  const currentGuessEl = document.getElementById('currentGuess');
-  const statusMessageEl = document.getElementById('statusMessage');
-  const historyListEl = document.getElementById('historyList');
-  const counterEl = document.getElementById('counter');
-  const counterValueEl = document.getElementById('counterValue');
-  const triesCountEl = document.getElementById('triesCount');
-  const digitsContainer = document.getElementById('digitsContainer');
-  const keypadEl = document.getElementById('keypad');
-  const overlayEl = document.getElementById('overlay');
-  const summaryTextEl = document.getElementById('summaryText');
-  const newRoundBtn = document.getElementById('newRoundBtn');
+let secretNumber = 0;
+let currentDigits = [];
+let distribute = 5;
+let drink = 0;
+let guessCount = 0;
+let roundOver = false;
 
-  digitsContainer.querySelectorAll('.digit-btn').forEach(btn => {
+const currentGuessEl = document.getElementById('currentGuess');
+const statusMessageEl = document.getElementById('statusMessage');
+const historyListEl = document.getElementById('historyList');
+const counterEl = document.getElementById('counter');
+const counterValueEl = document.getElementById('counterValue');
+const triesCountEl = document.getElementById('triesCount');
+const digitsContainer = document.getElementById('digitsContainer');
+const overlayEl = document.getElementById('overlay');
+const summaryTextEl = document.getElementById('summaryText');
+const newRoundBtn = document.getElementById('newRoundBtn');
+
+digitsContainer.querySelectorAll('.digit-btn').forEach(btn => {
     btn.addEventListener('click', onDigitClick);
-  });
+});
 
-  function onDigitClick(e) {
+function onDigitClick(e) {
     if (roundOver) return;
 
     const digit = e.currentTarget.dataset.digit;
+
     if (currentDigits.length >= 2) return;
 
     currentDigits.push(digit);
     updateCurrentGuessDisplay();
 
     if (currentDigits.length === 2) {
-      const guess = parseInt(currentDigits.join(''), 10);
-      evaluateGuess(guess);
-      currentDigits = [];
-      setTimeout(updateCurrentGuessDisplay, 150);
+        const guess = parseInt(currentDigits.join(''), 10);
+        evaluateGuess(guess);
+        currentDigits = [];
+        setTimeout(updateCurrentGuessDisplay, 150);
     }
-  }
+}
 
-  function updateCurrentGuessDisplay() {
-    if (currentDigits.length === 0) {
-      currentGuessEl.textContent = '--';
-    } else if (currentDigits.length === 1) {
-      currentGuessEl.textContent = currentDigits[0] + '-';
-    } else {
-      currentGuessEl.textContent = currentDigits.join('');
-    }
-  }
+function updateCurrentGuessDisplay() {
+    if (currentDigits.length === 0) currentGuessEl.textContent = "--";
+    else if (currentDigits.length === 1) currentGuessEl.textContent = currentDigits[0] + "-";
+    else currentGuessEl.textContent = currentDigits.join("");
+}
 
-  function updateCounterDisplay() {
+function updateCounterDisplay() {
     if (drink > 0) {
-      counterEl.classList.remove('distribute');
-      counterEl.classList.add('drink');
-      counterEl.firstElementChild.textContent = 'Trinken';
-      counterValueEl.textContent = drink;
+        counterEl.classList.remove("distribute");
+        counterEl.classList.add("drink");
+        counterEl.firstChild.textContent = "Trinken";
+        counterValueEl.textContent = drink;
     } else {
-      counterEl.classList.remove('drink');
-      counterEl.classList.add('distribute');
-      counterEl.firstElementChild.textContent = 'Verteilen';
-      counterValueEl.textContent = distribute;
+        counterEl.classList.remove("drink");
+        counterEl.classList.add("distribute");
+        counterEl.firstChild.textContent = "Verteilen";
+        counterValueEl.textContent = distribute;
     }
-  }
+}
 
-  function addGuessToHistory(guess, result) {
-    const row = document.createElement('div');
-    row.className = 'guess-row';
-    if (result === 'correct') row.classList.add('correct');
+function addGuessToHistory(guess, result) {
 
-    const indicator = document.createElement('div');
-    indicator.className = 'guess-indicator';
+    const row = document.createElement("div");
+    row.className = "guess-row";
 
-    if (result === 'up') {
-      indicator.classList.add('up');
-      indicator.textContent = '↑';
-    } else if (result === 'down') {
-      indicator.classList.add('down');
-      indicator.textContent = '↓';
-    } else {
-      indicator.classList.add('correct');
-      indicator.textContent = '✓';
-    }
+    const sign = document.createElement("div");
+    sign.className = "guess-indicator";
 
-    const value = document.createElement('div');
-    value.className = 'guess-value';
-    value.textContent = guess.toString().padStart(2, '0');
+    if (result === "correct") { sign.classList.add("correct"); sign.textContent = "✓"; }
+    if (result === "up")     { sign.classList.add("up");     sign.textContent = "↑"; }
+    if (result === "down")   { sign.classList.add("down");   sign.textContent = "↓"; }
 
-    row.appendChild(indicator);
-    row.appendChild(value);
-    historyListEl.appendChild(row);
-    historyListEl.scrollTop = historyListEl.scrollHeight;
-  }
+    const val = document.createElement("div");
+    val.textContent = guess.toString().padStart(2, "0");
 
-  function evaluateGuess(guess) {
+    row.appendChild(sign);
+    row.appendChild(val);
+    historyListEl.prepend(row);
+}
+
+function evaluateGuess(guess) {
     guessCount++;
-    triesCountEl.textContent = String(guessCount);
+    triesCountEl.textContent = guessCount;
 
-    let result;
-    if (guess === secretNumber) {
-      result = 'correct';
-    } else if (guess < secretNumber) {
-      result = 'up';
-    } else {
-      result = 'down';
-    }
+    let result =
+        guess === secretNumber ? "correct" :
+        guess < secretNumber   ? "up" :
+                                 "down";
 
-    if (result !== 'correct') {
-      if (guessCount <= 5) {
-        if (distribute > 0) distribute--;
-      } else {
-        drink++;
-      }
+    if (result !== "correct") {
+        if (guessCount <= 5 && distribute > 0) distribute--;
+        else drink++;
     }
 
     updateCounterDisplay();
     addGuessToHistory(guess, result);
 
-    if (result === 'correct') {
-      statusMessageEl.innerHTML = '<span>Richtig!</span> 🎯';
-      finishRound();
-    } else if (result === 'up') {
-      statusMessageEl.innerHTML = 'Die geheime Zahl ist <span>höher</span>.';
+    if (result === "correct") {
+        statusMessageEl.innerHTML = "<b>Richtig! 🎯</b>";
+        finishRound();
+    } else if (result === "up") {
+        statusMessageEl.innerHTML = "Zahl ist <b>höher</b>.";
     } else {
-      statusMessageEl.innerHTML = 'Die geheime Zahl ist <span>niedriger</span>.';
+        statusMessageEl.innerHTML = "Zahl ist <b>niedriger</b>.";
     }
-  }
+}
 
-  function finishRound() {
+function finishRound() {
     roundOver = true;
-    keypadEl.classList.add('game-over-hidden');
-    digitsContainer.querySelectorAll('.digit-btn').forEach(btn => btn.disabled = true);
 
     let parts = [];
-    if (distribute > 0) {
-      parts.push(`<span class="good">${distribute}</span> Schlücke verteilen`);
-    }
-    if (drink > 0) {
-      parts.push(`<span class="bad">${drink}</span> Schlücke selbst trinken`);
-    }
-    if (parts.length === 0) {
-      parts.push('Niemand muss trinken – Glück gehabt!');
-    }
+    if (distribute > 0) parts.push(distribute + " verteilen");
+    if (drink > 0) parts.push(drink + " trinken");
+    if (parts.length === 0) parts.push("Glück gehabt!");
 
-    summaryTextEl.innerHTML = parts.join(' &nbsp;•&nbsp; ');
-    overlayEl.classList.remove('hidden');
-  }
+    summaryTextEl.textContent = parts.join(" · ");
 
-  function startNewRound() {
+    overlayEl.classList.remove("hidden");
+}
+
+function startNewRound() {
     secretNumber = Math.floor(Math.random() * 100);
     currentDigits = [];
     distribute = 5;
@@ -541,21 +379,18 @@
     guessCount = 0;
     roundOver = false;
 
-    historyListEl.innerHTML = '';
-    updateCurrentGuessDisplay();
-    statusMessageEl.textContent = 'Wähle zwei Ziffern.';
-    triesCountEl.textContent = '0';
+    historyListEl.innerHTML = "";
+    currentGuessEl.textContent = "--";
+    statusMessageEl.textContent = "Wähle zwei Ziffern.";
+    triesCountEl.textContent = "0";
 
     updateCounterDisplay();
+    overlayEl.classList.add("hidden");
+}
 
-    digitsContainer.querySelectorAll('.digit-btn').forEach(btn => btn.disabled = false);
-    keypadEl.classList.remove('game-over-hidden');
-    overlayEl.classList.add('hidden');
-  }
-
-  newRoundBtn.addEventListener('click', startNewRound);
-
-  startNewRound();
+newRoundBtn.addEventListener("click", startNewRound);
+startNewRound();
 </script>
+
 </body>
 </html>
